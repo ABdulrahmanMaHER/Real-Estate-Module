@@ -1,0 +1,23 @@
+/* Card Hover Lift Effect */
+.re-property-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.re-property-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
+/* Hide the delete button by default */
+.re-property-card .re-delete-btn {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    z-index: 10; /* Ensures it sits above card text */
+}
+
+/* Show the delete button when the card is hovered */
+.re-property-card:hover .re-delete-btn {
+    opacity: 1;
+    visibility: visible;
+}

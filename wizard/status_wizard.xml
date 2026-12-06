@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="view_property_status_wizard" model="ir.ui.view">
+            <field name="name">property.status.wizard.form</field>
+            <field name="model">change.status</field>
+            <field name="arch" type="xml">
+                <form string="Change Property Status">
+                    <group>
+                        <field name="property_id"/>
+                        <field name="status" widget="radio"/>
+                        <field name="reason"/>
+                    </group>
+                    <footer>
+                        <button string="Apply" type="object" name="action_apply" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

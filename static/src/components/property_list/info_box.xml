@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="real_estate.InfoBox">
+        <div class="border rounded p-2 mb-2">
+            <strong><t t-out="props.title"/></strong>
+            <div class="mt-1">
+                <t t-slot="default">No content available</t>
+            </div>
+            <div t-if="props.slots?.footer" class="mt-2 border-top pt-1 text-muted small">
+                <t t-slot="footer"/>
+            </div>
+        </div>
+    </t>
+</templates>

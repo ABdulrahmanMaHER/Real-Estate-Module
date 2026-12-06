@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="res_partner_form" model="ir.ui.view">
+            <field name="name">res partner form View</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='vat']" position="after">
+                    <field name="property_ids" widget="many2many_tags" string="Properties"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="res_partner_tree" model="ir.ui.view">
+            <field name="name">res partner tree View</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='phone']" position="after">
+                    <field name="property_ids" widget="many2many_tags" string="Properties"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="action_partners_with_properties" model="ir.actions.act_window">
+            <field name="name">Owners</field>
+            <field name="res_model">res.partner</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="domain">[('property_ids', '!=', False)]</field>
+        </record>
+
+
+        <!-- Menu Item to Access the Action -->
+        <menuitem
+            id="owner_menu"
+            name="owners"
+            parent="base_menu_id"
+            action="action_partners_with_properties"
+        />
+    </data>
+</odoo>

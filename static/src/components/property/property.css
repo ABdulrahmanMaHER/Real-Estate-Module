@@ -1,0 +1,14 @@
+.custom_header table thead > tr > th {
+background-color : #5b3e5b !important ;
+color : #f1f0f2 !important ;
+}
+
+.green_value {
+    color: green !important;
+    font-weight: bold;
+}
+
+.red_value {
+    color: red !important;
+    font-weight: bold;
+}

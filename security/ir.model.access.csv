@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_property,Property Access,model_property,,1,1,1,1
+access_property_lines,access_property_lines,model_property_lines,,1,1,1,1
+access_res_partner,access_res_partner,model_res_partner,,1,1,1,1
+access_property_history_manager,access_property_history_manager,model_property_history,real_estate.manager_group_id,1,0,1,1
+access_property_history_user,access_property_history_user,model_property_history,real_estate.property_group_id,1,0,1,0
+access_change_status,access_change_status,model_change_status,,1,1,1,1
+access_property_history_bedrooms,access_property_history_bedrooms,model_property_history_bedrooms,,1,0,1,0
+

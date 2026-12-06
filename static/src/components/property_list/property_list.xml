@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="real_estate.PropertyList">
+        <div class="p-3">
+            <h2>Live Properties</h2>
+
+            <input t-ref="searchInput" type="text" class="form-control" placeholder="Search..."/>
+            <p class="text-muted">Showing <t t-out="filteredRecords.length"/> properties</p>
+
+            <div class="mb-3">
+                <t t-foreach="states" t-as="s" t-key="s">
+                    <button t-attf-class="btn me-1 #{state.filter === s ? 'btn-primary' : 'btn-outline-primary'}"
+                            t-on-click="() => this.setFilter(s)">
+                        <t t-out="s"/>
+                    </button>
+                </t>
+            </div>
+
+            <p t-if="filteredRecords.length === 0" class="text-muted">
+                No properties match this filter.
+            </p>
+
+            <div t-else="" class="row">
+                <div t-foreach="filteredRecords" t-as="record" t-key="record.resId" class="col-md-4 mb-3">
+                    <t t-set="badge"
+                       t-value="record.data.state === 'sold' ? 'text-bg-success'
+                              : record.data.state === 'pending' ? 'text-bg-warning'
+                              : 'text-bg-primary'"/>
+
+                    <div class="card h-100 shadow-sm cursor-pointer position-relative re-property-card"
+                         t-on-click="() => this.props.openRecord(record)">
+
+                        <t t-if="record.data.state === 'draft' or record.data.state === 'closed'">
+                            <button class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 re-delete-btn"
+                                t-on-click.stop="() => this.deleteProperty(record)"
+                                title="Delete">
+                                <i class="fa fa-trash"/>
+                            </button>
+                        </t>
+
+                        <img t-if="record.data.image"
+                             t-att-src="imageUrl(record)"
+                             class="card-img-top"
+                             style="height: 180px; object-fit: cover;"
+                             alt="Property Image"/>
+
+                        <div class="card-body">
+                            <small class="text-muted"><t t-out="record.data.ref"/></small>
+                            <h5 class="card-title"><t t-out="record.data.name"/></h5>
+                            <span t-attf-class="badge #{badge}"><t t-out="record.data.state"/></span>
+                            <InfoBox title="'Details'">
+                                <p class="mt-2 mb-1">Price: <PriceTag amount="record.data.expected_price"
+                                                                      currency="'EGP'"
+                                                                      onPriceClick.bind="this.showPrice"/> </p>
+                                <p class="mb-1">rooms: <t t-out="record.data.rooms"/></p>
+                            </InfoBox>
+
+                            <InfoBox title="'Contact'">
+                                <p class="mb-1">
+                                    Owner: <t t-out="record.data.partner_id ? record.data.partner_id[1] : 'No owner'"/>
+                                </p>
+                                <p class="mb-1">
+                                    Sales agent: <t t-out="record.data.salesperson ? record.data.salesperson[1] : 'Unassigned'"/>
+                                </p>
+                                <t t-if="record.data.partner_id">
+                                    <button class="btn btn-sm btn-outline-primary mt-2"
+                                        t-on-click.stop="() => this.openOwner(record)">
+                                        View Owner
+                                    </button>
+                                </t>
+                                <t t-set-slot="footer">
+                                    Last updated: <t t-out="record.data.write_date ? record.data.write_date.toFormat('yyyy-MM-dd') : '-'"/>
+                                    <p t-if="record.data.is_late" class="text-danger fw-bold mb-0">Late!</p>
+                                </t>
+                            </InfoBox>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

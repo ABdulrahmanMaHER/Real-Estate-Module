@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="real_estate.PriceTag">
+        <strong class="cursor-pointer" t-on-click.stop="onClick">
+            <t t-out="props.amount.toLocaleString()"/> <t t-out="props.currency"/>
+        </strong>
+    </t>
+</templates>

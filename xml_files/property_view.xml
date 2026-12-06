@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Enhanced Property Form View -->
+        <record id="property_tree_form" model="ir.ui.view">
+            <field name="name">Property Form View</field>
+            <field name="model">property</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="draft_act" type="object" class="btn btn-primary" string="Draft"
+                                invisible="state=='closed' or state=='draft' or state=='sold'" />
+                        <button name="pending_act" type="object" class="btn btn-warning" string="Pending"
+                                invisible="state=='closed' or state=='pending' or state=='sold'" />
+                        <button name="sold_act" type="object" class="btn btn-success" string="Sold"
+                                invisible="state=='closed' or state=='sold'" />
+                        <field name="state" widget="statusbar" statusbar_visible="draft,pending,sold"/>
+                    </header>
+
+                    <sheet>
+                        <field name="image" widget="image" class="oe_avatar"/>
+
+                        <div name="button_box" class="oe_button_box">
+                            <button name="open_owner_action" type="object" string="Owner" icon="fa-user"
+                                    invisible="not partner_id"/>
+                            <button name="action_open_opportunity"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-handshake-o"
+                                    invisible="not opportunity_id or state in ['draft','closed']">
+                                <field name="opportunity_id" widget="statinfo" string="Opportunity"/>
+                            </button>
+                        </div>
+
+                        <!-- Ribbons -->
+                        <widget name="web_ribbon" title="Archived" bg-color="text-bg-danger" invisible="active"/>
+                        <widget name="web_ribbon" title="Sold" bg-color="text-bg-success" invisible="state != 'sold'"/>
+
+                        <!-- Titles -->
+                        <div class="oe_title">
+                            <label for="ref" class="oe_form_label"/>
+                            <h1>
+                                <field name="ref" class="oe_inline"/>
+                            </h1>
+                        </div>
+
+                        <div class="oe_title">
+                            <label for="name" class="oe_form_label"/>
+                            <h3>
+                                <field name="name" class="oe_inline" readonly="state=='closed'"/>
+                            </h3>
+                        </div>
+
+                        <!-- Tabbed content for better structure -->
+                        <notebook>
+                            <page string="Property Info">
+                                <group>
+                                    <group string="General Info" col="2">
+                                        <field name="active" invisible="1"/>
+                                        <field name="description" placeholder="Enter property description..."
+                                               readonly="state=='closed'"/>
+                                        <field name="rooms" string="Number of Rooms"/>
+                                        <field name="post_code" readonly="state=='closed'"/>
+                                        <field name="has_facade" readonly="state=='closed'"/>
+                                        <field name="facades" readonly="state=='closed'"
+                                               invisible="not has_facade"
+                                               placeholder="Enter Number of Facades"/>
+                                        <field name="has_garage" readonly="state=='closed'"/>
+                                        <field name="garage_area" readonly="state=='closed'"
+                                               invisible="not has_garage"
+                                               placeholder="Enter Garage Area"/>
+                                        <field name="garage_orientation" readonly="state=='closed'"
+                                               invisible="not has_garage"/>
+
+                                        <field name="has_garden" readonly="state=='closed'"/>
+                                        <field name="garden_area" readonly="state=='closed'"
+                                               invisible="not has_garden"
+                                               placeholder="Enter Garden Area in (SQM)"/>
+                                    </group>
+
+                                    <group string="Salesperson Info" col="2">
+                                        <field name="salesperson" readonly="state=='closed'" widget="many2one"/>
+                                    </group>
+
+                                    <group string="Availability">
+                                        <field name="date_availability" widget="date" readonly="state=='closed'"/>
+                                        <field name="expected_selling_date" widget="date" readonly="state=='closed'"/>
+                                        <field name="is_late"/>
+                                    </group>
+
+                                </group>
+                            </page>
+
+                            <page string="Owner and Financial">
+                                <group>
+                                    <group string="Owner Info" col="2">
+                                        <field name="is_property_manager" invisible="1"/>
+                                        <field name="partner_id" readonly="state=='closed'"/>
+                                        <field name="partner_phone" readonly="state=='closed'"/>
+                                        <field name="partner_email" readonly="state=='closed'"/>
+                                        <field name="contract_file" readonly="state=='closed'"/>
+                                        <field name="contract_filename" string="Contract Filename"
+                                               readonly="state=='closed'"/>
+                                    </group>
+                                    <group string="Financial Info" col="2">
+                                        <field name="expected_price" readonly="state=='closed'"/>
+                                        <field name="selling_price" readonly="state=='closed'"/>
+                                        <field name="income"
+                                               string="Profit"
+                                               class="green_value"
+                                               invisible="income &lt; 0"
+                                               widget="monetary"/>
+
+                                        <field name="income"
+                                               string="Profit"
+                                               class="red_value"
+                                               invisible="income >= 0"
+                                               widget="monetary"/>
+                                    </group>
+                                </group>
+                            </page>
+                        </notebook>
+
+                        <notebook>
+                            <page string="Rooms">
+                                <field name="line_ids">
+                                    <tree editable="bottom">
+                                        <field name="ref" string="Reference"/>
+                                        <field name="type" string="Room Type"/>
+                                        <field name="area" string="Area (m2)"
+                                               placeholder="Enter Total Area Length*Width "/>
+                                        <field name="description"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Enhanced Search View for Properties -->
+        <record id="property_tree_search_view" model="ir.ui.view">
+            <field name="name">Property Search View</field>
+            <field name="model">property</field>
+            <field name="arch" type="xml">
+                <search string="Search For Properties">
+                    <field name="name"/>
+                    <field name="post_code"/>
+                    <filter name="draft_status_filter" string="Draft" domain="[('state','=','draft')]"/>
+                    <filter name="pending_status_filter" string="In Progress" domain="[('state','=','pending')]"/>
+                    <filter name="sold_status_filter" string="Sold" domain="[('state','=','sold')]"/>
+                    <filter name="closed_status_filter" string="Closed" domain="[('state','=','closed')]"/>
+                    <filter name="group_status" string="Group by Status" context="{'group_by':'state'}"/>
+                    <filter name="group_owned_by" string="Group by Person" context="{'group_by':'partner_id'}"/>
+                </search>
+            </field>
+        </record>
+
+
+        <!--tree view for Property Model-->
+        <record id="view_property_tree" model="ir.ui.view">
+            <field name="name">property.tree.view</field>
+            <field name="model">property</field>
+            <field name="arch" type="xml">
+                <tree class="custom_header" decoration-danger="is_late == True" decoration-success="state == 'sold'"
+                      multi_edit="1">
+                    <field name="ref"/>
+                    <field name="name"/>
+                    <field name="expected_selling_date"/>
+                    <field name="state"/>
+                    <field name="is_late"/>
+                    <field name="rooms"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Define the Custom Kanban View -->
+        <record id="view_property_custom_cards" model="ir.ui.view">
+            <field name="name">property.custom.cards</field>
+            <field name="model">property</field>
+            <field name="arch" type="xml">
+                <!-- The magic happens here: we attach the js_class we registered in JS -->
+                <kanban js_class="property_custom_cards">
+                        <field name="ref"/>
+                        <field name="name"/>
+                        <field name="state"/>
+                        <field name="expected_price"/>
+                        <field name="is_late"/>
+                        <field name="rooms"/>
+                        <field name="image"/>
+                        <field name="write_date"/>
+                        <field name="has_garage"/>
+                        <field name="partner_id"/>
+                        <field name="salesperson"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <!-- Odoo requires a minimal valid kanban structure to pass validation,
+                                 even though your JS component will completely overwrite it visually -->
+                            <div></div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+
+        <!-- Server Action for close properties-->
+        <record id="close_action_record" model="ir.actions.server">
+            <field name="name">Close Property</field>
+            <field name="model_id" ref="model_property"/>
+            <field name="binding_model_id" ref="model_property"/>
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+          action = records.closed_act()
+          ]]></field>
+        </record>
+
+
+        <!-- Server Action to change status wizard Model -->
+        <record id="change_wizard_server_action_rec" model="ir.actions.server">
+            <field name="name">Change Status</field>
+            <field name="model_id" ref="model_property"/>
+            <field name="binding_model_id" ref="model_property"/>
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+          action = records.change_status_wizard()
+          ]]></field>
+        </record>
+
+        <!-- Server Action for Generating Property Excel Sheets-->
+        <record id="property_excel_server_action_rec" model="ir.actions.server">
+            <field name="name">Generate Excel</field>
+            <field name="model_id" ref="model_property"/>
+            <field name="binding_model_id" ref="model_property"/>
+            <field name="state">code</field>
+            <field name="code"><![CDATA[
+      action = records.generate_property_excel()
+      ]]></field>
+        </record>
+
+
+        <!--Schedule Action to run job every 1 Days-->
+        <record id="cron_check_expected_selling_date" model="ir.cron">
+            <field name="name">Check Expected Selling Date</field>
+            <field name="model_id" ref="model_property"/>
+            <field name="state">code</field>
+            <field name="code">model.check_expected_selling_date()</field>
+            <field name="interval_type">days</field>
+            <field name="interval_number">1</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="action_property_counter" model="ir.actions.client">
+            <field name="name">Property Counter</field>
+            <field name="tag">real_estate.property_counter</field>
+        </record>
+
+        <record id="action_property_list" model="ir.actions.client">
+            <field name="name">Property Cards</field>
+            <field name="tag">real_estate.property_list</field>
+        </record>
+
+
+        <!-- Action for Property Model -->
+        <record id="property_action_rec" model="ir.actions.act_window">
+            <field name="name">Properties</field>
+            <field name="res_model">property</field>
+            <field name="view_mode">tree,form,kanban</field>
+        </record>
+
+        <!-- Menu Items -->
+        <menuitem id="property_menu"
+                  name="Properties"
+                  parent="2nd_menu"
+                  action="property_action_rec"/>
+
+    </data>
+</odoo>

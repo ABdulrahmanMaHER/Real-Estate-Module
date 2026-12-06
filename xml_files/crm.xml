@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="crm_form" model="ir.ui.view">
+            <field name="name">CRM Form</field>
+            <field name="model">crm.lead</field>
+            <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="is_property_lead" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='tag_ids']" position="before">
+                    <field name="property_ids" widget="many2many_tags" string="Linked Units" invisible="not is_property_lead"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!--Schedule Action to run job every 1 Days-->
+        <record id="cron_check_if_no_properties" model="ir.cron">
+            <field name="name">Check If No Properties Linked</field>
+            <field name="model_id" ref="model_crm_lead"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_delete_orphan_opportunities()</field>
+            <field name="interval_type">days</field>
+            <field name="interval_number">1</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>
